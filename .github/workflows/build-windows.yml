@@ -1,0 +1,86 @@
+name: NovaStream - Build Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'windows/**'
+      - 'test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'l10n.yaml'
+      - 'build.yaml'
+      - 'scripts/**'
+      - '.github/workflows/build-windows.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: novastream-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+
+      - name: Dépendances et génération
+        shell: pwsh
+        run: |
+          flutter config --enable-windows-desktop
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dart run build_runner build --delete-conflicting-outputs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Tests des utilitaires NovaStream
+        shell: pwsh
+        run: flutter test test/novastream_test.dart
+
+      - name: Compiler et préparer la version portable
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+
+      - name: Téléverser NovaStream Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaStream-Windows-x64
+          path: output/portable/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Créer l'installateur Windows (optionnel)
+        shell: pwsh
+        continue-on-error: true
+        run: ./scripts/build-installer.ps1
+
+      - name: Téléverser le programme d'installation
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: NovaStream-Windows-Setup
+          path: output/NovaStream-Windows-Setup.exe
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Journal de compilation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaStream-Windows-Build-Log
+          path: output/build.log
+          if-no-files-found: ignore
+          retention-days: 7

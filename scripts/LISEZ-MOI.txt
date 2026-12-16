@@ -1,0 +1,21 @@
+NOVASTREAM WINDOWS 1.0.0
+
+Version portable : extraire TOUS les fichiers dans un dossier Windows.
+Double-cliquer sur NovaStream.exe. Ne pas déplacer l'exe seul : les DLL
+et le dossier data doivent rester à côté.
+
+Version installateur : exécuter NovaStream-Windows-Setup.exe.
+Le programme est installé pour l'utilisateur actuel, sans droits admin.
+Un raccourci Bureau / Démarrer est créé.
+
+Le fichier exécutable est personnel et n'a pas de signature Authenticode
+commerciale. Windows peut indiquer « éditeur inconnu ». Vérifie que le
+fichier provient bien de TON workflow GitHub. Ne désactive pas Defender.
+
+Si Windows signale VCRUNTIME140.dll ou MSVCP140.dll manquant, utilise
+le redistribuable Microsoft Visual C++ x64 officiel :
+https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+Ajoute ta playlist autorisée (Xtream Codes ou M3U). Aucune source préchargée.
+Le code d'activation propriétaire Iron TV Max seul n'est pas compatible.
+Pas d'AltStore, pas de renouvellement hebdomadaire sur Windows.
